@@ -1,0 +1,46 @@
+{
+  "_comment_data": "Fill data_paths with the actual parquet locations. Fill the schema block AFTER running data_audit.py.",
+  "data_paths": {
+    "price": "PATH/TO/price.parquet",
+    "market_cap": "PATH/TO/market_cap.parquet",
+    "cash_volume": "PATH/TO/cash_volume.parquet"
+  },
+
+  "_comment_schema": "How the parquet is laid out. layout is 'wide' (index=date, columns=tickers) or 'long' (a row per date-ticker). For 'long', name the columns. Audit confirms this.",
+  "schema": {
+    "layout": "wide",
+    "date_col": "date",
+    "ticker_col": "ticker",
+    "value_col": "value"
+  },
+
+  "_comment_universe": "Universe is ranked by trailing dollar-volume (top N), then filtered. NOT index membership.",
+  "universe_size": 500,
+  "liquidity_window": 20,
+  "min_history": 60,
+  "price_min": 5.0,
+  "_comment_mcap_min": "VERIFY UNITS in the audit. If mcap is stored in millions, 1e9 dollars = 1000 here.",
+  "mcap_min": 1000000000.0,
+
+  "_comment_signal": "Rank by trailing 'lookback'-day return. Long bottom decile, short top decile.",
+  "lookback": 5,
+  "decile": 0.10,
+
+  "_comment_rebalance": "Form a new portfolio every 'rebalance_freq' trading days. Justified by cost/turnover.",
+  "rebalance_freq": 5,
+
+  "_comment_lag": "NON-NEGOTIABLE. Signal on close t, enter at close t+1. Returns applied starting impl_lag+1 days after signal date.",
+  "impl_lag": 1,
+
+  "_comment_costs": "Per-side cost in decimal (0.0005 = 5 bps). Sweep 0 / 0.0005 / 0.0010 / 0.0020 in robustness.",
+  "cost_per_side": 0.0005,
+  "cost_sweep_bps": [0, 5, 10, 20],
+
+  "_comment_misc": "252 trading days for annualization.",
+  "annualization": 252,
+
+  "_comment_benchmark": "Optional path to a SPY price series for the beta diagnostic / benchmark. Leave null to skip.",
+  "benchmark_path": null,
+
+  "output_dir": "./outputs"
+}
